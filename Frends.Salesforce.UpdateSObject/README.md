@@ -1,10 +1,9 @@
 # Frends.Salesforce.UpdateSObject
 Frends Task for updating sobject in Salesforce
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT) 
-[![Build](https://github.com/FrendsPlatform/Frends.Salesforce/actions/workflows/UpdateSObject_build_and_test_on_main.yml/badge.svg)](https://github.com/FrendsPlatform/Frends.Salesforce/actions)
-![MyGet](https://img.shields.io/myget/frends-tasks/v/Frends.Salesforce.UpdateSObject)
-![Coverage](https://app-github-custom-badges.azurewebsites.net/Badge?key=FrendsPlatform/Frends.Salesforce/Frends.Salesforce.UpdateSObject|main)
+[![Build status](https://github.com/FrendsPlatform/Frends.Salesforce/actions/workflows/UpdateSObject_main_release.yml/badge.svg)](https://github.com/FrendsPlatform/Frends.Salesforce/actions/workflows/UpdateSObject_main_release.yml)
+![Code Coverage](https://app-github-custom-badges.azurewebsites.net/Badge?key=FrendsPlatform/Frends.Salesforce/Frends.Salesforce.UpdateSObject|main)
+[![Repository License](https://img.shields.io/github/license/FrendsPlatform/Frends.Salesforce?label=License)](https://github.com/FrendsPlatform/Frends.Salesforce/blob/main/LICENSE)
 
 ## Installing
 
