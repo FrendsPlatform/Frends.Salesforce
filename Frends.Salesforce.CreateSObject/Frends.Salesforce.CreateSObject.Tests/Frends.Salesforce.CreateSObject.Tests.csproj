@@ -11,15 +11,15 @@
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
-        <PackageReference Include="dotenv.net" Version="4.*"/>
-        <PackageReference Include="MSTest.TestAdapter" Version="3.8.3"/>
-        <PackageReference Include="MSTest.TestFramework" Version="3.8.3"/>
-        <PackageReference Include="nunit" Version="4.3.2"/>
+        <PackageReference Include="dotenv.net" Version="4.*" />
+        <PackageReference Include="MSTest.TestAdapter" Version="3.8.3" />
+        <PackageReference Include="MSTest.TestFramework" Version="3.8.3" />
+        <PackageReference Include="nunit" Version="4.3.2" />
         <PackageReference Include="NUnit3TestAdapter" Version="5.0.0">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
-        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.13.0"/>
+        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.13.0" />
         <PackageReference Include="coverlet.collector" Version="6.0.4">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -27,7 +27,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\Frends.Salesforce.CreateSObject\Frends.Salesforce.CreateSObject.csproj"/>
+        <ProjectReference Include="..\Frends.Salesforce.CreateSObject\Frends.Salesforce.CreateSObject.csproj" />
     </ItemGroup>
 
     <ItemGroup>
