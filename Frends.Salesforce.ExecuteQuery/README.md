@@ -1,10 +1,9 @@
 # Frends.Salesforce.ExecuteQuery
 FRENDS Task for executing a query to Salesforce
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT) 
-[![Build](https://github.com/FrendsPlatform/Frends.Salesforce/actions/workflows/ExecuteQuery_build_and_test_on_main.yml/badge.svg)](https://github.com/FrendsPlatform/Frends.Salesforce/actions)
-![MyGet](https://img.shields.io/myget/frends-tasks/v/Frends.Salesforce.ExecuteQuery)
-![Coverage](https://app-github-custom-badges.azurewebsites.net/Badge?key=FrendsPlatform/Frends.Salesforce/Frends.Salesforce.ExecuteQuery|main)
+[![Build status](https://github.com/FrendsPlatform/Frends.Salesforce/actions/workflows/ExecuteQuery_main_release.yml/badge.svg)](https://github.com/FrendsPlatform/Frends.Salesforce/actions/workflows/ExecuteQuery_main_release.yml)
+![Code Coverage](https://app-github-custom-badges.azurewebsites.net/Badge?key=FrendsPlatform/Frends.Salesforce/Frends.Salesforce.ExecuteQuery|main)
+[![Repository License](https://img.shields.io/github/license/FrendsPlatform/Frends.Salesforce?label=License)](https://github.com/FrendsPlatform/Frends.Salesforce/blob/main/LICENSE)
 
 - [Installing](#installing)
 - [Task](#task)
@@ -34,7 +33,7 @@ Execute query to Salesforce.
 | Property             | Type                                  | Description                                                                                                                | Example               |
 |----------------------|---------------------------------------|----------------------------------------------------------------------------------------------------------------------------|-----------------------|
 | AuthenticationMethod | enum(AccessToken, OAuth2WithPassword) | Method for authentication.                                                                                                 | AccessToken           |
-| AccessToken          | `string`                              | OAuth2 access token (only needed for AccessToken authentication).                                                          | 'BFGEGBERBGÖBABGESRB' |
+| AccessToken          | `string`                              | OAuth2 access token (only needed for AccessToken authentication).                                                          | 'BFGEGBERBGÃ–BABGESRB' |
 | ClientID             | `string`                              | OAuth2 Client ID (only needed for OAuth2WithPassword authentication).                                                      | 'bgjlekbglejrbgbal'   |
 | ClientSecret         | `string`                              | OAuth2 Client Secret (only needed for OAuth2WithPassword authentication).                                                  | 'gbuigiurgiw'         |
 | Username             | `string`                              | Salesforce users username (only needed for OAuth2WithPassword authentication).                                             | 'test@test.fi'        |
