@@ -322,7 +322,7 @@ public class UnitTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(Exception), AllowDerivedTypes = true)]
+    [ExpectedException(typeof(HttpRequestException))]
     public async Task NotFoundId_ThrowTest()
     {
         var input = new Input
@@ -335,6 +335,7 @@ public class UnitTests
         {
             AuthenticationMethod = AuthenticationMethod.AccessToken,
             AccessToken = token,
+            InstanceUrl = domain,
             ThrowAnErrorIfNotFound = true,
         };
 
