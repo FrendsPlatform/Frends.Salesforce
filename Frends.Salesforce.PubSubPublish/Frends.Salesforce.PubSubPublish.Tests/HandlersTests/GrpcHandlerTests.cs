@@ -31,7 +31,7 @@ public class GrpcHandlerTests
                 {"name":"Name","type":"string","default":"fallback"}]}
             """;
 
-        var bytes = GrpcHandler.SerializeJsonToAvro("{}", schema);
+        var bytes = GrpcHandler.SerializeJsonToAvro("{}", schema, true);
 
         Assert.That(Deserialize(bytes, schema)["Name"], Is.EqualTo("fallback"));
     }
@@ -43,7 +43,7 @@ public class GrpcHandlerTests
             {"type":"record","name":"Evt","fields":[{"name":"Nothing","type":"null"}]}
             """;
 
-        var bytes = GrpcHandler.SerializeJsonToAvro("{}", schema);
+        var bytes = GrpcHandler.SerializeJsonToAvro("{}", schema, true);
 
         Assert.That(Deserialize(bytes, schema)["Nothing"], Is.Null);
     }
@@ -56,7 +56,7 @@ public class GrpcHandlerTests
             {"type":"record","name":"Evt","fields":[{"name":"Opt","type":["null","{{innerType}}"]}]}
             """;
 
-        var bytes = GrpcHandler.SerializeJsonToAvro("{}", schema);
+        var bytes = GrpcHandler.SerializeJsonToAvro("{}", schema, true);
 
         Assert.That(Deserialize(bytes, schema)["Opt"], Is.Null);
     }
@@ -73,7 +73,7 @@ public class GrpcHandlerTests
                 {"name":"E","type":"string"}]}
             """;
 
-        Action act = () => GrpcHandler.SerializeJsonToAvro("""{"E":"present"}""", schema);
+        Action act = () => GrpcHandler.SerializeJsonToAvro("""{"E":"present"}""", schema, true);
         var ex = Assert.Throws<Exception>(act);
 
         Assert.That(ex.Message, Does.Contain(" - A"));
@@ -96,7 +96,7 @@ public class GrpcHandlerTests
             {"type":"record","name":"Evt","fields":[{"name":"Count","type":"{{type}}","default":{{defaultJson}}}]}
             """;
 
-        var bytes = GrpcHandler.SerializeJsonToAvro("{}", schema);
+        var bytes = GrpcHandler.SerializeJsonToAvro("{}", schema, true);
 
         Assert.That(Deserialize(bytes, schema)["Count"], Is.EqualTo(expected));
     }
@@ -148,9 +148,42 @@ public class GrpcHandlerTests
             {"type":"record","name":"Evt","fields":[{"name":"Opt","type":["int","null"],"default":4}]}
             """;
 
-        var bytes = GrpcHandler.SerializeJsonToAvro("{}", schema);
+        var bytes = GrpcHandler.SerializeJsonToAvro("{}", schema, true);
 
         Assert.That(Deserialize(bytes, schema)["Opt"], Is.EqualTo(4));
+    }
+
+    [Test]
+    public void ShouldThrowWhenFieldsAreMissingAndAutoPopulateIsDisabled()
+    {
+        const string schema = """
+            {"type":"record","name":"Evt","fields":[
+                {"name":"A","type":"string"},
+                {"name":"B","type":["null","string"]},
+                {"name":"C","type":"string","default":"x"}]}
+            """;
+
+        Action act = () => GrpcHandler.SerializeJsonToAvro("{}", schema);
+        var ex = Assert.Throws<Exception>(act);
+
+        Assert.That(ex.Message, Does.Contain(" - A"));
+        Assert.That(ex.Message, Does.Contain(" - B"));
+        Assert.That(ex.Message, Does.Contain(" - C"));
+    }
+
+    [Test]
+    public void ShouldNotPopulateNestedFieldsWhenAutoPopulateIsDisabled()
+    {
+        const string schema = """
+            {"type":"record","name":"Evt","fields":[
+                {"name":"Inner","type":{"type":"record","name":"Inner","fields":[
+                    {"name":"N","type":"int","default":1}]}}]}
+            """;
+
+        Action act = () => GrpcHandler.SerializeJsonToAvro("""{"Inner":{}}""", schema);
+        var ex = Assert.Throws<Exception>(act);
+
+        Assert.That(ex.Message, Does.Contain(" - Inner.N"));
     }
 
     [Test]
@@ -167,7 +200,8 @@ public class GrpcHandlerTests
 
         var bytes = GrpcHandler.SerializeJsonToAvro(
             """{"Inner":{"N":1},"Arr":[1,2,3],"Map":{"a":1,"b":2.5}}""",
-            schema);
+            schema,
+            true);
 
         var result = Deserialize(bytes, schema);
         var inner = (GenericRecord)result["Inner"];
@@ -188,7 +222,7 @@ public class GrpcHandlerTests
                 {"name":"B","type":"bytes"}]}
             """;
 
-        var bytes = GrpcHandler.SerializeJsonToAvro("""{"B":"abc"}""", schema);
+        var bytes = GrpcHandler.SerializeJsonToAvro("""{"B":"abc"}""", schema, true);
 
         var result = Deserialize(bytes, schema);
         Assert.That(((GenericEnum)result["E"]).Value, Is.EqualTo("BLUE"));

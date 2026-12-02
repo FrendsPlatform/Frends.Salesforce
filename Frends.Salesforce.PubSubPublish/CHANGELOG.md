@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.3.0] - 2026-12-02
+
+### Added
+
+- Added the `AutoPopulateMissingFields` option to the Options tab. It is `false` by default.
+
+### Changed
+
+- Fields missing from the JSON payload are no longer populated automatically with schema defaults or `null`. To keep the behavior of version 1.2.0, set `AutoPopulateMissingFields` to `true` on the Options tab.
+- Note: Avro serialization requires a value for every schema field, so a partial payload that only updates selected fields cannot be published. Populated values are published and may overwrite existing data in Salesforce.
+
 ## [1.2.0] - 2026-11-12
 
 ### Changed
