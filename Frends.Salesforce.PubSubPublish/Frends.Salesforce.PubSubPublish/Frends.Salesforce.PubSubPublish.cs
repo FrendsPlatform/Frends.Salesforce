@@ -64,6 +64,7 @@ public static class Salesforce
                 input.Payload,
                 schemaInfo,
                 input.Headers,
+                options.AutoPopulateMissingFields,
                 cancellationToken).ConfigureAwait(false);
 
             if (publishTaskResult?.Error != null && !string.IsNullOrEmpty(publishTaskResult.Error.Msg))

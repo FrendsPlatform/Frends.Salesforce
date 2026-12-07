@@ -26,9 +26,10 @@ internal static class GrpcHandler
         string payloadJson,
         SchemaInfo schemaInfo,
         List<Header> customHeaders,
+        bool autoPopulateMissingFields,
         CancellationToken cancellationToken)
     {
-        var payloadBytes = SerializeJsonToAvro(payloadJson, schemaInfo.SchemaJson);
+        var payloadBytes = SerializeJsonToAvro(payloadJson, schemaInfo.SchemaJson, autoPopulateMissingFields);
 
         var producerEvent = new ProducerEvent
         {
@@ -60,19 +61,22 @@ internal static class GrpcHandler
         return response.Results.FirstOrDefault();
     }
 
-    internal static byte[] SerializeJsonToAvro(string jsonPayload, string schemaJson)
+    internal static byte[] SerializeJsonToAvro(
+        string jsonPayload,
+        string schemaJson,
+        bool autoPopulateMissingFields = false)
     {
         var schema = (RecordSchema)Schema.Parse(schemaJson);
         var jsonObject = JObject.Parse(jsonPayload);
 
         var missingFields = new List<string>();
-        var record = BuildRecord(schema, jsonObject, string.Empty, missingFields);
+        var record = BuildRecord(schema, jsonObject, string.Empty, missingFields, autoPopulateMissingFields);
 
         if (missingFields.Count > 0)
         {
             var fieldList = string.Join(Environment.NewLine, missingFields.Select(name => $" - {name}"));
             throw new Exception(
-                $"JSON payload is missing required fields that have no default value and do not allow null:{Environment.NewLine}{fieldList}{Environment.NewLine}Schema used for validation:{Environment.NewLine}{schemaJson}");
+                $"JSON payload is missing fields required by the topic schema:{Environment.NewLine}{fieldList}{Environment.NewLine}Schema used for validation:{Environment.NewLine}{schemaJson}");
         }
 
         using var ms = new MemoryStream();
@@ -87,7 +91,8 @@ internal static class GrpcHandler
         RecordSchema schema,
         JObject json,
         string path,
-        List<string> missingFields)
+        List<string> missingFields,
+        bool autoPopulateMissingFields)
     {
         var record = new GenericRecord(schema);
 
@@ -97,14 +102,19 @@ internal static class GrpcHandler
 
             if (json.TryGetValue(field.Name, out var value))
             {
-                record.Add(field.Name, ConvertToken(value, field.Schema, fieldPath, missingFields));
+                record.Add(
+                    field.Name,
+                    ConvertToken(value, field.Schema, fieldPath, missingFields, autoPopulateMissingFields));
             }
-            else if (field.DefaultValue != null)
+            else if (autoPopulateMissingFields && field.DefaultValue != null)
             {
-                record.Add(field.Name, ConvertToken(field.DefaultValue, field.Schema, fieldPath, missingFields));
+                record.Add(
+                    field.Name,
+                    ConvertToken(field.DefaultValue, field.Schema, fieldPath, missingFields, autoPopulateMissingFields));
             }
-            else if (field.Schema.Tag == Schema.Type.Null
-                     || (field.Schema is UnionSchema union && union.Schemas.Any(s => s.Tag == Schema.Type.Null)))
+            else if (autoPopulateMissingFields
+                     && (field.Schema.Tag == Schema.Type.Null
+                         || (field.Schema is UnionSchema union && union.Schemas.Any(s => s.Tag == Schema.Type.Null))))
             {
                 record.Add(field.Name, null);
             }
@@ -118,7 +128,12 @@ internal static class GrpcHandler
     }
 
     // Converts a JSON token to the CLR type the Avro writer expects for the given schema.
-    private static object ConvertToken(JToken token, Schema schema, string path, List<string> missingFields)
+    private static object ConvertToken(
+        JToken token,
+        Schema schema,
+        string path,
+        List<string> missingFields,
+        bool autoPopulateMissingFields)
     {
         if (schema is UnionSchema union)
         {
@@ -134,7 +149,7 @@ internal static class GrpcHandler
                 var branchMissing = new List<string>();
                 try
                 {
-                    var converted = ConvertToken(token, branch, path, branchMissing);
+                    var converted = ConvertToken(token, branch, path, branchMissing, autoPopulateMissingFields);
                     missingFields.AddRange(branchMissing);
                     return converted;
                 }
@@ -175,12 +190,22 @@ internal static class GrpcHandler
                 case Schema.Type.Record:
                     if (token is not JObject obj)
                         throw new FormatException($"Field '{path}' must be a JSON object.");
-                    return BuildRecord((RecordSchema)schema, obj, path + ".", missingFields);
+                    return BuildRecord(
+                        (RecordSchema)schema,
+                        obj,
+                        path + ".",
+                        missingFields,
+                        autoPopulateMissingFields);
                 case Schema.Type.Array:
                     if (token is not JArray array)
                         throw new FormatException($"Field '{path}' must be a JSON array.");
                     var itemSchema = ((ArraySchema)schema).ItemSchema;
-                    return array.Select((item, i) => ConvertToken(item, itemSchema, $"{path}[{i}]", missingFields))
+                    return array.Select((item, i) => ConvertToken(
+                            item,
+                            itemSchema,
+                            $"{path}[{i}]",
+                            missingFields,
+                            autoPopulateMissingFields))
                         .ToArray();
                 case Schema.Type.Map:
                     if (token is not JObject map)
@@ -188,7 +213,12 @@ internal static class GrpcHandler
                     var valueSchema = ((MapSchema)schema).ValueSchema;
                     return map.Properties().ToDictionary(
                         p => p.Name,
-                        p => ConvertToken(p.Value, valueSchema, $"{path}.{p.Name}", missingFields));
+                        p => ConvertToken(
+                            p.Value,
+                            valueSchema,
+                            $"{path}.{p.Name}",
+                            missingFields,
+                            autoPopulateMissingFields));
                 default:
                     return token.ToObject<object>();
             }
