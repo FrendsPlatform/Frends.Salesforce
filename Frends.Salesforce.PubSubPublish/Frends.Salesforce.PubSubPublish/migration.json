@@ -6,6 +6,17 @@
         "Version": "1.0.0",
         "Description": "",
         "Migration": []
+      },
+      {
+        "Version": "2.0.0",
+        "Description": "Remain backwards compatible with version 1.2.0 by setting AutoPopulateMissingFields to true.",
+        "Migration": [
+          {
+            "Type": "Set",
+            "Target": "Options.AutoPopulateMissingFields",
+            "Value": "True"
+          }
+        ]
       }
     ]
   }
